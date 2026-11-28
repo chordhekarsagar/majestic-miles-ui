@@ -5,11 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { Trip } from '../../core/models';
 import { GalleryComponent } from '../../shared/gallery.component';
+import { TripItineraryComponent } from '../../shared/trip-itinerary.component';
+import { TripInclusionsComponent } from '../../shared/trip-inclusions.component';
 
 @Component({
   selector: 'app-trip-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GalleryComponent],
+  imports: [CommonModule, FormsModule, RouterLink, GalleryComponent, TripItineraryComponent, TripInclusionsComponent],
   template: `
     <section class="section container" *ngIf="trip() as t">
       <a *ngIf="t.collections" [routerLink]="['/collections', t.collections.slug]" class="crumb">
@@ -39,24 +41,11 @@ import { GalleryComponent } from '../../shared/gallery.component';
           <h2>About this trip</h2>
           <p>{{ t.description || t.summary }}</p>
 
-          <h2>Itinerary</h2>
-          <ol class="itinerary">
-            <li *ngFor="let d of t.itinerary">
-              <span class="day">Day {{ d.day }}</span>
-              <div><strong>{{ d.title }}</strong><p class="muted">{{ d.details }}</p></div>
-            </li>
-          </ol>
+          <h2>🗺️ Itinerary</h2>
+          <app-trip-itinerary [itinerary]="t.itinerary" />
 
-          <div class="grid grid-2">
-            <div *ngIf="t.inclusions?.length">
-              <h3>Inclusions</h3>
-              <ul><li *ngFor="let i of t.inclusions">✓ {{ i }}</li></ul>
-            </div>
-            <div *ngIf="t.exclusions?.length">
-              <h3>Exclusions</h3>
-              <ul><li *ngFor="let e of t.exclusions">✗ {{ e }}</li></ul>
-            </div>
-          </div>
+          <h2 class="gap">🎒 Inclusions &amp; exclusions</h2>
+          <app-trip-inclusions [inclusions]="t.inclusions" [exclusions]="t.exclusions" />
 
           <div *ngIf="t.upcoming_dates?.length">
             <h3>Upcoming dates</h3>
@@ -112,6 +101,7 @@ import { GalleryComponent } from '../../shared/gallery.component';
       color: var(--pine); width: 64px; }
     ul { padding-left: 0; list-style: none; }
     ul li { padding: 3px 0; }
+    h2.gap { margin-top: 36px; }
     .dates { display: flex; gap: 8px; flex-wrap: wrap; }
     .book { padding: 24px; position: sticky; top: 90px; }
     .ok { background: #eaf6ef; border: 1px solid #bfe3cd; padding: 14px;
