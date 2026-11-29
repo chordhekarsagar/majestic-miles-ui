@@ -85,3 +85,108 @@ export function parseDetails(details: string): ParsedDay {
   }
   return result;
 }
+
+// ---------- "About this trip" ----------
+
+const HIGHLIGHT_RULES: Rule[] = [
+  [/peak|summit|highest/i, '🏔️'],
+  [/cloud|mist|fog/i, '☁️'],
+  [/valley|green|forest|meadow/i, '🌿'],
+  [/temple|mandir/i, '🛕'],
+  [/backwater|lake|dam|water|waterfall/i, '💧'],
+  [/ladder|rock|rope|climb/i, '🪜'],
+  [/sunrise|sunset/i, '🌅'],
+  [/leader|guide|expert/i, '🧭'],
+  [/fort/i, '🏰'],
+  [/camp|bonfire/i, '🔥'],
+  [/view|scenic/i, '📸']
+];
+
+const CARRY_RULES: Rule[] = [
+  [/mobile|phone/i, '📱'],
+  [/backpack|\bbag\b/i, '🎒'],
+  [/shoe|boot/i, '👟'],
+  [/rain|poncho/i, '🧥'],
+  [/water|bottle/i, '💧'],
+  [/cloth|jacket|t-?shirt/i, '👕'],
+  [/snack|energy|chocolate|food/i, '🍫'],
+  [/medicine|medic/i, '💊'],
+  [/torch|headlamp|light/i, '🔦'],
+  [/power ?bank|charger/i, '🔋'],
+  [/towel/i, '🧣'],
+  [/cap|hat|sun/i, '🧢'],
+  [/id\b|aadhaar|card/i, '🪪']
+];
+
+const NOTE_RULES: Rule[] = [
+  [/leader|instruction/i, '🧭'],
+  [/litter|clean|plastic/i, '♻️'],
+  [/alcohol|smok/i, '🚭'],
+  [/itinerary|weather|traffic|safety/i, '⛅'],
+  [/swim/i, '🏊'],
+  [/cancel|refund|payment/i, '💳']
+];
+
+const FACT_RULES: Rule[] = [
+  [/base|village|start/i, '🏘️'],
+  [/region|area|district/i, '🧭'],
+  [/time|duration|hours?/i, '⏳'],
+  [/distance|km/i, '📏'],
+  [/altitude|height|elevation/i, '⛰️'],
+  [/grade|difficulty/i, '💪']
+];
+
+export const highlightEmoji = (t: string) => pick(HIGHLIGHT_RULES, t, '✨');
+export const carryEmoji = (t: string) => pick(CARRY_RULES, t, '🎯');
+export const noteEmoji = (t: string) => pick(NOTE_RULES, t, '⚠️');
+export const factEmoji = (t: string) => pick(FACT_RULES, t, '📌');
+
+export interface Fact { label: string; value: string; emoji: string; }
+export interface AboutItem { text: string; emoji: string; }
+export interface AboutSection { key: string; title: string; tabEmoji: string; kind: 'highlights' | 'carry' | 'notes' | 'text'; items: AboutItem[]; }
+export interface ParsedAbout { intro: string[]; facts: Fact[]; sections: AboutSection[]; }
+
+const upFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const splitSentences = (s: string) => s.split(/(?<!\b(?:approx|etc|min|max)\.)(?<=\.)\s+/i).map(x => x.trim()).filter(Boolean);
+
+/**
+ * Parses the free-text trip description. Blank-line separated blocks that start with
+ * "Label:" become sections (Highlights, Trek details, Things to carry, Important notes…).
+ * Anything before the first labelled block is the intro.
+ */
+export function parseAbout(description: string): ParsedAbout {
+  const out: ParsedAbout = { intro: [], facts: [], sections: [] };
+  const blocks = (description || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+
+  for (const block of blocks) {
+    const m = block.match(/^([A-Za-z][A-Za-z &/]{2,30}):\s*([\s\S]*)$/);
+    if (!m) { out.intro.push(block.replace(/\n/g, ' ')); continue; }
+    const label = m[1].trim();
+    const body = m[2].trim();
+    const key = label.toLowerCase();
+
+    if (/detail|fact|info/.test(key) && !/important/.test(key)) {
+      for (const s of splitSentences(body)) {
+        const f = s.replace(/\.$/, '').match(/^(base village|region|trek time|distance|altitude|difficulty|duration|best time|grade)\s*:?\s*(.*)$/i);
+        out.facts.push(f
+          ? { label: upFirst(f[1].toLowerCase()), value: f[2], emoji: factEmoji(f[1]) }
+          : { label: 'Info', value: s.replace(/\.$/, ''), emoji: '📌' });
+      }
+    } else if (/highlight/.test(key)) {
+      const items = body.split('\n').map(l => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+      out.sections.push({ key, title: 'Highlights', tabEmoji: '✨', kind: 'highlights',
+        items: items.map(text => ({ text, emoji: highlightEmoji(text) })) });
+    } else if (/carry|pack|bring/.test(key)) {
+      const items = body.replace(/\.$/, '').split(/,|\n/).map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+      out.sections.push({ key, title: 'Things to carry', tabEmoji: '🎒', kind: 'carry',
+        items: items.map(text => ({ text: upFirst(text), emoji: carryEmoji(text) })) });
+    } else if (/note|rule|guideline|important/.test(key)) {
+      out.sections.push({ key, title: 'Important notes', tabEmoji: '⚠️', kind: 'notes',
+        items: splitSentences(body).map(text => ({ text, emoji: noteEmoji(text) })) });
+    } else {
+      out.sections.push({ key, title: label, tabEmoji: '📖', kind: 'text',
+        items: splitSentences(body).map(text => ({ text, emoji: '📖' })) });
+    }
+  }
+  return out;
+}

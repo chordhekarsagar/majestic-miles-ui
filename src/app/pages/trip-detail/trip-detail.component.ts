@@ -6,12 +6,13 @@ import { ApiService } from '../../core/api.service';
 import { Trip } from '../../core/models';
 import { GalleryComponent } from '../../shared/gallery.component';
 import { TripItineraryComponent } from '../../shared/trip-itinerary.component';
+import { TripAboutComponent } from '../../shared/trip-about.component';
 import { TripInclusionsComponent } from '../../shared/trip-inclusions.component';
 
 @Component({
   selector: 'app-trip-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GalleryComponent, TripItineraryComponent, TripInclusionsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, GalleryComponent, TripItineraryComponent, TripInclusionsComponent, TripAboutComponent],
   template: `
     <section class="section container" *ngIf="trip() as t">
       <a *ngIf="t.collections" [routerLink]="['/collections', t.collections.slug]" class="crumb">
@@ -38,10 +39,10 @@ import { TripInclusionsComponent } from '../../shared/trip-inclusions.component'
 
       <div class="cols">
         <div>
-          <h2>About this trip</h2>
-          <p>{{ t.description || t.summary }}</p>
+          <h2>📖 About this trip</h2>
+          <app-trip-about [trip]="t" />
 
-          <h2>🗺️ Itinerary</h2>
+          <h2 class="gap">🗺️ Itinerary</h2>
           <app-trip-itinerary [itinerary]="t.itinerary" />
 
           <h2 class="gap">🎒 Inclusions &amp; exclusions</h2>
