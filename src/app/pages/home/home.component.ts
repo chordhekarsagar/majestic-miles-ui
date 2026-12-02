@@ -6,7 +6,7 @@ import { Trip, Collection, BlogPost, Departure } from '../../core/models';
 import { TripCardComponent } from '../../shared/trip-card.component';
 import { DeparturesTableComponent } from '../../shared/departures-table.component';
 import { HeroSliderComponent, HeroSlide } from '../../shared/hero-slider.component';
-import { imageUrl, whatsappLink } from '../../shared/media';
+import { imageUrl } from '../../shared/media';
 
 interface Row { c: Collection; trips: Trip[]; }
 interface CollCard { c: Collection; count: number; from: number; image: string | null; }
@@ -30,8 +30,7 @@ interface CollCard { c: Collection; count: number; from: number; image: string |
     <section class="band" *ngIf="cards().length">
       <div class="container">
         <div class="band-head">
-          <div><p class="eyebrow gold">Browse by mood</p><h2>Trip collections</h2>
-            <a class="wa" [href]="wa" target="_blank" rel="noopener">💬 Plan with us on WhatsApp</a></div>
+          <div><p class="eyebrow gold">Browse by mood</p><h2>Trip collections</h2></div>
           <div class="arrows">
             <button (click)="scroll(-1)" aria-label="Previous">‹</button>
             <button (click)="scroll(1)" aria-label="Next">›</button>
@@ -102,7 +101,6 @@ interface CollCard { c: Collection; count: number; from: number; image: string |
     .band h2 { color: #fff; margin-bottom: 6px; }
     .eyebrow.gold { color: var(--marigold); }
     .band-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 26px; gap: 16px; }
-    .wa { color: #cfd8d3; font-size: .9rem; text-decoration: underline; }
     .arrows { display: flex; gap: 10px; }
     .arrows button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #4b5a54;
       background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
@@ -137,7 +135,6 @@ export class HomeComponent implements OnInit {
   rows = signal<Row[]>([]);
   blogs = signal<BlogPost[]>([]);
   departures = signal<Departure[]>([]);
-  wa = whatsappLink();
 
   /** Sample campaign slides — swap `image` for Drive photos once the hero folder is ready. */
   slides: HeroSlide[] = [

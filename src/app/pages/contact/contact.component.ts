@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { PageHeroComponent } from '../../shared/page-hero.component';
-import { whatsappLink } from '../../shared/media';
 
 @Component({
   selector: 'app-contact',
@@ -33,8 +32,6 @@ import { whatsappLink } from '../../shared/media';
           </form>
         </div>
         <div class="info">
-          <a class="ic card" [href]="wa" target="_blank" rel="noopener">
-            <span>💬</span><div><strong>WhatsApp</strong><small>+91 88506 23279 · fastest reply</small></div></a>
           <a class="ic card" href="mailto:majesticmails25&#64;gmail.com">
             <span>📧</span><div><strong>Email</strong><small>majesticmails25&#64;gmail.com</small></div></a>
           <a class="ic card" href="tel:+918850623279">
@@ -61,7 +58,6 @@ import { whatsappLink } from '../../shared/media';
 })
 export class ContactComponent {
   private api = inject(ApiService);
-  wa = whatsappLink();
   form = { full_name: '', email: '', phone: '', message: '' };
   sending = signal(false); sent = signal(false); error = signal('');
 

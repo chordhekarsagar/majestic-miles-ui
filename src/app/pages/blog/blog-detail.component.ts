@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { BlogPost } from '../../core/models';
 import { PageHeroComponent } from '../../shared/page-hero.component';
-import { imageUrl, whatsappLink } from '../../shared/media';
+import { imageUrl } from '../../shared/media';
 
 @Component({
   selector: 'app-blog-detail',
@@ -21,7 +21,7 @@ import { imageUrl, whatsappLink } from '../../shared/media';
           <div><strong>Planning this trip?</strong><p class="muted">See upcoming departures or ask us anything.</p></div>
           <div class="btns">
             <a routerLink="/departures" class="btn btn-primary">See departures</a>
-            <a [href]="wa" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp</a>
+            <a routerLink="/contact-us" class="btn btn-ghost">✉️ Contact us</a>
           </div>
         </div>
         <a routerLink="/blog" class="back">← All guides</a>
@@ -47,7 +47,6 @@ export class BlogDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   post = signal<BlogPost | null>(null);
   missing = signal(false);
-  wa = whatsappLink();
   img = (p: BlogPost) => imageUrl(p.cover_image);
   ngOnInit() {
     this.route.paramMap.subscribe(p =>

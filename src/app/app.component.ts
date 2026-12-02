@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { ApiService } from './core/api.service';
 import { Collection } from './core/models';
-import { whatsappLink } from './shared/media';
 
 @Component({
   selector: 'app-root',
@@ -38,7 +37,7 @@ import { whatsappLink } from './shared/media';
         <a routerLink="/about-us" routerLinkActive="active">ℹ️ About us</a>
         <a routerLink="/contact-us" routerLinkActive="active">📞 Contact us</a>
       </nav>
-      <a class="btn btn-accent drawer-cta" [href]="wa" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+      <a class="btn btn-accent drawer-cta" routerLink="/contact-us" (click)="open.set(false)">✉️ Send an enquiry</a>
     </aside>
 
     <main><router-outlet /></main>
@@ -62,14 +61,12 @@ import { whatsappLink } from './shared/media';
         </div>
         <div>
           <h4>Reach us</h4>
-          <a [href]="wa" target="_blank" rel="noopener">WhatsApp +91 88506 23279</a>
+          <a href="tel:+918850623279">+91 88506 23279</a>
           <a href="mailto:majesticmails25&#64;gmail.com">majesticmails25&#64;gmail.com</a>
         </div>
       </div>
       <div class="container copyright muted">© {{ year }} Majestic Miles. All rights reserved.</div>
     </footer>
-
-    <a class="wa-float" [href]="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
   `,
   styles: [`
     .nav { position: sticky; top: 0; z-index: 50; background: rgba(246,247,244,0.94);
@@ -112,11 +109,6 @@ import { whatsappLink } from './shared/media';
     .footer a:not(.brand):hover { color: var(--marigold); }
     .footer .muted { color: #93a29c; }
     .copyright { border-top: 1px solid #33403b; margin-top: 40px; padding: 18px 20px; font-size: 0.85rem; }
-
-    .wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 54px; height: 54px;
-      border-radius: 50%; background: #25d366; display: grid; place-items: center;
-      font-size: 1.6rem; box-shadow: 0 8px 24px rgba(37,211,102,.45); transition: transform .15s; }
-    .wa-float:hover { transform: scale(1.08); }
   `]
 })
 export class AppComponent implements OnInit {
@@ -126,7 +118,6 @@ export class AppComponent implements OnInit {
   open = signal(false);
   collections = signal<Collection[]>([]);
   year = new Date().getFullYear();
-  wa = whatsappLink();
 
   ngOnInit() {
     this.api.getCollections().subscribe({ next: c => this.collections.set(c), error: () => {} });
