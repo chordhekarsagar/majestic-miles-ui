@@ -1,17 +1,18 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { Collection, Departure } from '../../core/models';
 import { TripCardComponent } from '../../shared/trip-card.component';
 import { DeparturesTableComponent } from '../../shared/departures-table.component';
 import { imageUrl } from '../../shared/media';
 
+const PAGE_SIZE = 9;
+
 @Component({
   selector: 'app-collection-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TripCardComponent, DeparturesTableComponent],
+  imports: [CommonModule, RouterLink, TripCardComponent, DeparturesTableComponent],
   template: `
     <ng-container *ngIf="collection() as c">
       <!-- Photo hero -->
@@ -20,60 +21,55 @@ import { imageUrl } from '../../shared/media';
         <div class="container copy">
           <nav class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/collections">Collections</a> / {{ c.name }}</nav>
           <h1>{{ c.name }}</h1>
-          <p *ngIf="c.tagline">{{ c.tagline }}</p>
         </div>
       </section>
 
-      <section class="container intro" *ngIf="c.description">
-        <p class="eyebrow">{{ c.name }}</p>
-        <p class="desc">{{ c.description }}</p>
+      <!-- Trips -->
+      <section class="container sec" id="trips">
+        <p class="kicker">Explore</p>
+        <h2>Our trips</h2>
+        <p class="count">{{ total() }} {{ total() === 1 ? 'trip' : 'trips' }} available</p>
+
+        <div class="trips">
+          <app-trip-card *ngFor="let t of visible()" [trip]="t" [plain]="true" />
+        </div>
+        <p *ngIf="!total()" class="muted">No trips in this collection yet — check back soon.</p>
+
+        <nav class="pager" *ngIf="pages().length > 1" aria-label="Pages">
+          <button *ngFor="let n of pages()" [class.on]="n === page()" (click)="go(n)"
+                  [attr.aria-current]="n === page() ? 'page' : null">{{ n }}</button>
+          <button *ngIf="page() < pages().length" (click)="go(page() + 1)">Next</button>
+        </nav>
       </section>
 
       <!-- Departures -->
       <section class="container sec" *ngIf="departures().length">
-        <p class="eyebrow">Explore</p>
+        <p class="kicker">Explore</p>
         <h2>Our departures</h2>
-        <p class="muted count">{{ departures().length }} departures available</p>
+        <p class="count">{{ departures().length }} departures available</p>
         <app-departures-table [departures]="departures()" [grouped]="true" />
-      </section>
-
-      <!-- All trips -->
-      <section class="container sec">
-        <div class="toolbar">
-          <div><p class="eyebrow">All trips</p><h2>{{ sorted().length }} {{ sorted().length === 1 ? 'trip' : 'trips' }} in this collection</h2></div>
-          <label class="sort">Sort by
-            <select [(ngModel)]="sort" name="sort" (ngModelChange)="sortSignal.set($event)">
-              <option value="newest">Newest first</option>
-              <option value="price_asc">Lowest price</option>
-              <option value="price_desc">Highest price</option>
-              <option value="duration">Shortest first</option>
-            </select>
-          </label>
-        </div>
-        <div class="grid grid-3">
-          <app-trip-card *ngFor="let t of sorted()" [trip]="t" />
-        </div>
-        <p *ngIf="!sorted().length" class="muted">No trips in this collection yet — check back soon.</p>
       </section>
     </ng-container>
   `,
   styles: [`
-    .hero { position: relative; min-height: 340px; display: flex; align-items: flex-end;
+    .hero { position: relative; min-height: clamp(320px, 48vw, 600px); display: flex; align-items: flex-end;
       background-size: cover !important; background-position: center !important; }
-    .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,.15)); }
-    .copy { position: relative; color: #fff; padding-bottom: 36px; padding-top: 80px; width: 100%; }
-    .copy h1 { color: #fff; margin-bottom: 6px; max-width: 800px; }
-    .copy p { color: #e8eeea; margin: 0; font-size: 1.05rem; }
-    .crumbs { font-size: .88rem; margin-bottom: 14px; }
+    .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.65), rgba(0,0,0,.2)); }
+    .copy { position: relative; color: #fff; width: 100%; padding-top: 80px; padding-bottom: clamp(36px, 8vw, 110px); }
+    .copy h1 { color: #fff; margin: 0; max-width: 820px; }
+    .crumbs { font-size: .95rem; margin-bottom: 16px; font-weight: 500; }
     .crumbs a { color: #fff; text-decoration: underline; }
-    .intro { max-width: 800px; padding: 48px 20px 0; }
-    .intro .desc { font-size: 1.08rem; line-height: 1.75; }
-    .sec { padding-top: 56px; }
-    .count { margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .toolbar { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
-    .toolbar h2 { margin: 0; font-size: 1.5rem; }
-    .sort { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 0; }
-    .sort select { width: auto; margin: 0; }
+    .sec { padding-top: 72px; scroll-margin-top: 68px; }
+    .kicker { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 6px; }
+    h2 { font-size: 1.9rem; margin: 0 0 28px; }
+    .count { color: var(--slate); font-size: .9rem; margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .trips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 52px 32px; }
+    @media (max-width: 900px) { .trips { grid-template-columns: repeat(2, 1fr); gap: 36px 20px; } }
+    @media (max-width: 580px) { .trips { grid-template-columns: 1fr; } }
+    .pager { display: flex; justify-content: center; gap: 8px; margin-top: 40px; }
+    .pager button { min-width: 42px; height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    .pager button.on { background: var(--pine); border-color: var(--pine); color: #fff; }
   `]
 })
 export class CollectionDetailComponent implements OnInit {
@@ -82,18 +78,12 @@ export class CollectionDetailComponent implements OnInit {
 
   collection = signal<Collection | null>(null);
   departures = signal<Departure[]>([]);
-  sort = 'newest';
-  sortSignal = signal('newest');
+  page = signal(1);
 
-  sorted = computed(() => {
-    const trips = [...(this.collection()?.trips ?? [])];
-    switch (this.sortSignal()) {
-      case 'price_asc':  return trips.sort((a, b) => a.price - b.price);
-      case 'price_desc': return trips.sort((a, b) => b.price - a.price);
-      case 'duration':   return trips.sort((a, b) => a.duration_days - b.duration_days);
-      default:           return trips;
-    }
-  });
+  total = computed(() => this.collection()?.trips?.length ?? 0);
+  pages = computed(() => Array.from({ length: Math.ceil(this.total() / PAGE_SIZE) }, (_, i) => i + 1));
+  visible = computed(() =>
+    (this.collection()?.trips ?? []).slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
 
   heroBg = computed(() => {
     const c = this.collection();
@@ -102,9 +92,15 @@ export class CollectionDetailComponent implements OnInit {
     return img ? `url("${img}") center/cover, ${grad}` : grad;
   });
 
+  go(n: number) {
+    this.page.set(n);
+    document.getElementById('trips')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   ngOnInit() {
     this.route.paramMap.subscribe(p => {
       const slug = p.get('slug')!;
+      this.page.set(1);
       this.api.getCollection(slug).subscribe(c => this.collection.set(c));
       this.api.getDepartures({ collection: slug, limit: 200 })
         .subscribe({ next: d => this.departures.set(d), error: () => this.departures.set([]) });
