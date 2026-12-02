@@ -8,6 +8,7 @@ import { DeparturesTableComponent } from '../../shared/departures-table.componen
 import { HeroSliderComponent, HeroSlide } from '../../shared/hero-slider.component';
 import { imageUrl, whatsappLink } from '../../shared/media';
 
+interface Row { c: Collection; trips: Trip[]; }
 interface CollCard { c: Collection; count: number; from: number; image: string | null; }
 
 @Component({
@@ -44,6 +45,17 @@ interface CollCard { c: Collection; count: number; from: number; image: string |
             <span class="go">↗</span>
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- Trip rows per collection -->
+    <section class="section container" *ngFor="let r of rows()">
+      <div class="row-head">
+        <div><p class="eyebrow">{{ r.c.tagline }}</p><h2>{{ r.c.name }}</h2></div>
+        <a [routerLink]="['/collections', r.c.slug]" class="btn btn-ghost">View all →</a>
+      </div>
+      <div class="grid grid-4">
+        <app-trip-card *ngFor="let t of r.trips" [trip]="t" />
       </div>
     </section>
 
@@ -110,6 +122,11 @@ interface CollCard { c: Collection; count: number; from: number; image: string |
     .blog { padding: 26px; display: block; color: var(--ink); }
     .blog:hover { box-shadow: var(--shadow); }
     .go-link { color: var(--pine); font-weight: 600; font-size: .9rem; }
+    .row-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .row-head h2 { margin: 0; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
     .pad { padding: 26px; }
   `]
 })
@@ -117,6 +134,7 @@ export class HomeComponent implements OnInit {
   private api = inject(ApiService);
   featured = signal<Trip[]>([]);
   cards = signal<CollCard[]>([]);
+  rows = signal<Row[]>([]);
   blogs = signal<BlogPost[]>([]);
   departures = signal<Departure[]>([]);
   wa = whatsappLink();
@@ -156,6 +174,8 @@ export class HomeComponent implements OnInit {
     this.api.getTrips().subscribe(trips => {
       this.featured.set(trips.filter(t => t.is_featured).slice(0, 6));
       this.api.getCollections().subscribe(cols => {
+        this.rows.set(cols.map(c => ({ c, trips: trips.filter(t => t.collection_id === c.id).slice(0, 4) }))
+          .filter(r => r.trips.length).slice(0, 3));
         this.cards.set(cols.map(c => {
           const own = trips.filter(t => t.collection_id === c.id);
           return { c, count: own.length, from: own.some(t => t.price > 0) ? Math.min(...own.filter(t => t.price > 0).map(t => t.price)) : 0,
