@@ -97,7 +97,7 @@ import { whatsappLink } from '../../shared/media';
             <strong *ngIf="t.price > 0; else onreq">₹{{ t.price | number:'1.0-0' }}</strong>
             <ng-template #onreq><strong class="sm">On request</strong></ng-template>
             <small class="muted" *ngIf="t.price > 0">per person</small>
-            <a href="#book" class="btn btn-primary block">Book now</a>
+            <button type="button" class="btn btn-primary block" (click)="scrollToBook()">Book now</button>
             <a [href]="wa(t)" target="_blank" rel="noopener" class="btn btn-ghost block">💬 Ask on WhatsApp</a>
           </div>
           <div class="card trust">
@@ -125,7 +125,7 @@ import { whatsappLink } from '../../shared/media';
     .price .from { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--slate); }
     .price strong { font-family: var(--display); font-size: 2.1rem; line-height: 1.1; }
     .price strong.sm { font-size: 1.4rem; }
-    .block { display: block; text-align: center; margin-top: 12px; }
+    .block { display: block; width: 100%; text-align: center; margin-top: 12px; }
     .trust { padding: 16px 22px; border-radius: 18px; }
     .trust p { margin: 6px 0; font-size: .92rem; }
     .deps { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
@@ -166,12 +166,19 @@ export class TripDetailComponent implements OnInit {
         if (wanted && t.departures?.some(d => d.id === wanted && d.availability !== 'sold_out')) {
           this.form.departure_id = wanted;
         }
+        // Arriving from "View details" (#book): the form only exists once the trip has rendered.
+        if (this.route.snapshot.fragment === 'book') setTimeout(() => this.scrollToBook(), 100);
       });
     });
   }
 
   pick(d: Departure) {
     this.form.departure_id = this.form.departure_id === d.id ? '' : d.id;
+    this.scrollToBook();
+  }
+
+  /** Plain href="#book" would resolve against <base href="/"> and jump to the home page. */
+  scrollToBook() {
     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
   }
 
