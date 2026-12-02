@@ -8,6 +8,7 @@ import { TripGalleryComponent } from '../../shared/trip-gallery.component';
 import { TripItineraryComponent } from '../../shared/trip-itinerary.component';
 import { TripInclusionsComponent } from '../../shared/trip-inclusions.component';
 import { TripAboutComponent } from '../../shared/trip-about.component';
+import { whatsappLink } from '../../shared/media';
 
 @Component({
   selector: 'app-trip-detail',
@@ -50,7 +51,7 @@ import { TripAboutComponent } from '../../shared/trip-about.component';
           </div>
           <ng-template #nodeps>
             <p class="muted">No dates are scheduled yet.
-              Send an enquiry below and we'll tell you about the next batch.</p>
+              <a [href]="wa(t)" target="_blank" rel="noopener">Ask us on WhatsApp 💬</a> and we'll tell you about the next batch.</p>
           </ng-template>
 
           <h2 class="gap">🗺️ Itinerary</h2>
@@ -97,6 +98,7 @@ import { TripAboutComponent } from '../../shared/trip-about.component';
             <ng-template #onreq><strong class="sm">On request</strong></ng-template>
             <small class="muted" *ngIf="t.price > 0">per person</small>
             <button type="button" class="btn btn-primary block" (click)="scrollToBook()">Book now</button>
+            <a [href]="wa(t)" target="_blank" rel="noopener" class="btn btn-ghost block">💬 Ask on WhatsApp</a>
           </div>
           <div class="card trust">
             <p>⚡ Quick confirmation</p>
@@ -153,6 +155,8 @@ export class TripDetailComponent implements OnInit {
   error = signal('');
 
   form = { full_name: '', email: '', phone: '', travellers: 1, departure_id: '', message: '' };
+
+  wa = (t: Trip) => whatsappLink(`Hi Majestic Miles, I'm interested in "${t.title}". Please share details.`);
 
   ngOnInit() {
     this.route.paramMap.subscribe(p => {

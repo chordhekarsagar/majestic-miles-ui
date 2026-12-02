@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { PageHeroComponent } from '../../shared/page-hero.component';
+import { whatsappLink } from '../../shared/media';
 
 @Component({
   selector: 'app-about',
@@ -45,10 +46,10 @@ import { PageHeroComponent } from '../../shared/page-hero.component';
 
     <section class="container">
       <div class="cta">
-        <div><h2>Ready for your next story?</h2><p>Pick a departure or send us an enquiry.</p></div>
+        <div><h2>Ready for your next story?</h2><p>Pick a departure or chat with us — we reply fast.</p></div>
         <div class="btns">
           <a routerLink="/departures" class="btn btn-accent">See departures</a>
-          <a routerLink="/contact-us" class="btn btn-ghost light">✉️ Contact us</a>
+          <a [href]="wa" target="_blank" rel="noopener" class="btn btn-ghost light">💬 WhatsApp us</a>
         </div>
       </div>
     </section>
@@ -72,6 +73,7 @@ import { PageHeroComponent } from '../../shared/page-hero.component';
 export class AboutComponent implements OnInit {
   private api = inject(ApiService);
   trips = signal(0); collections = signal(0);
+  wa = whatsappLink();
   ngOnInit() {
     this.api.getTrips().subscribe({ next: t => this.trips.set(t.length), error: () => {} });
     this.api.getCollections().subscribe({ next: c => this.collections.set(c.length), error: () => {} });

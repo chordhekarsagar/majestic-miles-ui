@@ -38,7 +38,7 @@ interface Group { label: string; rows: Departure[]; }
         </div>
       </div>
     </div>
-    <p class="empty muted" *ngIf="!groups().length">No upcoming departures right now — please check back soon or send us an enquiry.</p>
+    <p class="empty muted" *ngIf="!groups().length">No upcoming departures right now — please check back soon or message us on WhatsApp.</p>
   `,
   styles: [`
     .month h3 { margin: 28px 0 8px; font-size: 1.3rem; }
