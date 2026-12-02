@@ -10,16 +10,18 @@ import { imageUrl } from './media';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <a class="tcard" [routerLink]="['/tours', trip.slug]">
+    <a class="tcard" [class.plain]="plain" [routerLink]="['/tours', trip.slug]">
       <div class="photo">
         <img [src]="cover" [alt]="trip.title" loading="lazy">
-        <span class="chip">{{ trip.duration_label || trip.duration_days + ' Days' }}</span>
-        <span class="chip feat" *ngIf="trip.is_featured">⭐ Featured</span>
+        <ng-container *ngIf="!plain">
+          <span class="chip">{{ trip.duration_label || trip.duration_days + ' Days' }}</span>
+          <span class="chip feat" *ngIf="trip.is_featured">⭐ Featured</span>
+        </ng-container>
       </div>
       <div class="info">
-        <p class="loc" *ngIf="trip.location">📍 {{ trip.location }}</p>
+        <p class="loc" *ngIf="trip.location"><ng-container *ngIf="!plain">📍 </ng-container>{{ trip.location }}</p>
         <h3>{{ trip.title }}</h3>
-        <p class="price" *ngIf="trip.price > 0; else onreq"><small>Starting from</small> <strong>₹{{ trip.price | number:'1.0-0' }}</strong></p>
+        <p class="price" *ngIf="trip.price > 0; else onreq"><small *ngIf="!plain">Starting from</small> <strong>₹{{ trip.price | number:'1.0-0' }}</strong></p>
         <ng-template #onreq><p class="price"><small>Price on request</small></p></ng-template>
       </div>
     </a>
@@ -38,14 +40,18 @@ import { imageUrl } from './media';
     h3 { font-size: 1.08rem; margin: 0 0 6px; }
     .price { margin: 0; } .price small { color: var(--slate); font-size: .78rem; }
     .price strong { font-family: var(--display); font-size: 1.15rem; }
+    .plain .info { padding-top: 18px; }
+    .plain .loc { font-size: .95rem; margin-bottom: 4px; }
   `]
 })
 export class TripCardComponent {
   @Input({ required: true }) trip!: Trip;
+  /** Minimal listing style: photo, location, title, price. */
+  @Input() plain = false;
 
   get cover(): string {
     return imageUrl(this.trip.cover_image) ||
       'data:image/svg+xml;utf8,' + encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%234169e1"/><stop offset="1" stop-color="%231c2321"/></linearGradient></defs><rect width="800" height="600" fill="url(%23g)"/><text x="50%" y="52%" fill="white" font-family="sans-serif" font-size="30" text-anchor="middle" opacity="0.85">${this.trip.title}</text></svg>`);
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4169e1"/><stop offset="1" stop-color="#1c2321"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="50%" y="55%" font-size="110" text-anchor="middle">🏔️</text></svg>');
   }
 }
