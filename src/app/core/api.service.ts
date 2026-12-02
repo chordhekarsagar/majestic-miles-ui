@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
-import { Collection, Trip, BlogPost, Booking } from './models';
+import { Collection, Trip, BlogPost, Booking, Departure } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -26,6 +26,11 @@ export class ApiService {
   }
   getTrip(slug: string): Observable<Trip> {
     return this.http.get<Trip>(`${this.base}/trips/${slug}`);
+  }
+  getDepartures(opts: { collection?: string; trip?: string; limit?: number } = {}): Observable<Departure[]> {
+    const params = Object.entries(opts).filter(([, v]) => v != null && v !== '')
+      .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`);
+    return this.http.get<Departure[]>(`${this.base}/departures${params.length ? '?' + params.join('&') : ''}`);
   }
   getBlogs(): Observable<BlogPost[]> {
     return this.http.get<BlogPost[]>(`${this.base}/blogs`);
@@ -61,5 +66,19 @@ export class ApiService {
   }
   adminUpdateBooking(id: string, status: string) {
     return this.http.put(`${this.base}/admin/bookings/${id}`, { status }, { headers: this.authHeaders() });
+  }
+
+  adminGetDepartures(tripId?: string): Observable<(Departure & { trips?: { title: string; slug: string } })[]> {
+    const q = tripId ? `?trip_id=${tripId}` : '';
+    return this.http.get<any[]>(`${this.base}/admin/departures${q}`, { headers: this.authHeaders() });
+  }
+  adminCreateDeparture(d: Partial<Departure>): Observable<Departure> {
+    return this.http.post<Departure>(`${this.base}/admin/departures`, d, { headers: this.authHeaders() });
+  }
+  adminUpdateDeparture(id: string, d: Partial<Departure>): Observable<Departure> {
+    return this.http.put<Departure>(`${this.base}/admin/departures/${id}`, d, { headers: this.authHeaders() });
+  }
+  adminDeleteDeparture(id: string) {
+    return this.http.delete(`${this.base}/admin/departures/${id}`, { headers: this.authHeaders() });
   }
 }
