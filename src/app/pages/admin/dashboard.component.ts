@@ -15,6 +15,7 @@ import { Trip, Booking } from '../../core/models';
         <div><p class="eyebrow">Admin</p><h1>Dashboard</h1></div>
         <div class="actions">
           <a routerLink="/admin/trips/new" class="btn btn-primary">+ New trip</a>
+          <a routerLink="/admin/collections" class="btn btn-ghost">🗂️ Collections</a>
           <a routerLink="/admin/departures" class="btn btn-ghost">📅 Departures</a>
           <button class="btn btn-ghost" (click)="logout()">Sign out</button>
         </div>

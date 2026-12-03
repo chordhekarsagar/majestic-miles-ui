@@ -13,6 +13,7 @@ export const routes: Routes = [
   { path: 'contact-us', loadComponent: () => import('./pages/contact/contact.component').then(m => m.ContactComponent) },
   { path: 'admin/login', loadComponent: () => import('./pages/admin/login.component').then(m => m.AdminLoginComponent) },
   { path: 'admin', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/dashboard.component').then(m => m.AdminDashboardComponent) },
+  { path: 'admin/collections', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/collections-admin.component').then(m => m.CollectionsAdminComponent) },
   { path: 'admin/departures', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/departures-admin.component').then(m => m.DeparturesAdminComponent) },
   { path: 'admin/trips/new', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/trip-form.component').then(m => m.TripFormComponent) },
   { path: 'admin/trips/:id', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/trip-form.component').then(m => m.TripFormComponent) },
