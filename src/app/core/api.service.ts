@@ -81,4 +81,20 @@ export class ApiService {
   adminDeleteDeparture(id: string) {
     return this.http.delete(`${this.base}/admin/departures/${id}`, { headers: this.authHeaders() });
   }
+
+  adminGetCollections(): Observable<(Collection & { trip_count: number })[]> {
+    return this.http.get<(Collection & { trip_count: number })[]>(`${this.base}/admin/collections`, { headers: this.authHeaders() });
+  }
+  adminCreateCollection(c: Partial<Collection>): Observable<Collection> {
+    return this.http.post<Collection>(`${this.base}/admin/collections`, c, { headers: this.authHeaders() });
+  }
+  adminUpdateCollection(id: string, c: Partial<Collection>): Observable<Collection> {
+    return this.http.put<Collection>(`${this.base}/admin/collections/${id}`, c, { headers: this.authHeaders() });
+  }
+  adminOrderCollections(ids: string[]) {
+    return this.http.put(`${this.base}/admin/collections/order`, { ids }, { headers: this.authHeaders() });
+  }
+  adminDeleteCollection(id: string) {
+    return this.http.delete(`${this.base}/admin/collections/${id}`, { headers: this.authHeaders() });
+  }
 }
