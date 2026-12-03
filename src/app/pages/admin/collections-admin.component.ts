@@ -74,6 +74,7 @@ type AdminCollection = Collection & { trip_count: number };
     </section>
   `,
   styles: [`
+    .section.container { padding-left: 20px; padding-right: 20px; }
     .back { display: inline-block; margin-bottom: 10px; }
     .form { padding: 22px; margin: 18px 0 28px; max-width: 720px; }
     .help { font-size: .85rem; color: var(--slate); margin: -8px 0 14px; padding-left: 18px; overflow-wrap: anywhere; }
